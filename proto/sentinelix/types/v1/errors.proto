@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package sentinelix.types.v1;
+
+option java_multiple_files = true;
+
+message ErrorInfo {
+  enum Reasons {
+    PLAN_LIMIT_EXCEEDED = 0 ;
+    TENANT_SUSPENDED = 2;
+  }
+
+  Reasons reason = 1;
+
+  // Short human-readable message (safe to show users).
+  string message = 2;
+
+  // Whether retrying later might succeed.
+  bool retryable = 3;
+
+  // Optional: field-specific validation errors ("url", "schedule.interval_seconds", etc.)
+  repeated FieldViolation field_violations = 4;
+}
+
+message FieldViolation {
+  string field = 1;
+  string description = 2;
+}

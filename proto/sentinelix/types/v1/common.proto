@@ -1,0 +1,48 @@
+syntax = "proto3";
+
+package sentinelix.types.v1;
+
+option java_multiple_files = true;
+
+message RequestContext {
+  enum Kind {
+    ANDROID = 0;
+    CLI = 1;
+  }
+
+  // Optional: filled by gateway/client for tracing.
+  string request_id = 1;
+
+  // Optional: stable tenant identifier (opaque, not email).
+  // In MVP you might get tenant from auth; keeping it here is still handy for CLI calls.
+  string tenant_id = 2;
+
+  Kind kind = 3;
+}
+
+message PageRequest {
+  uint32 page_size = 1;      // server may clamp
+  string page_token = 2;     // opaque
+}
+
+message PageResponse {
+  string next_page_token = 1; // empty = no more
+}
+
+message ResourceId {
+  string value = 1; // opaque, stable identifier
+}
+
+message Timestamp {
+  // Unix epoch milliseconds (keeps it easy across languages; you can switch to google.protobuf.Timestamp later).
+  int64 unix_ms = 1;
+}
+
+enum Severity {
+  SEVERITY_UNSPECIFIED = 0;
+  SEVERITY_INFO = 1;
+  SEVERITY_WARNING = 2;
+  SEVERITY_ERROR = 3;
+  SEVERITY_CRITICAL = 4;
+}
+

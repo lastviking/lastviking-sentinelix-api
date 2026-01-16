@@ -1,0 +1,43 @@
+syntax = "proto3";
+
+package sentinelix.public.v1;
+
+option java_multiple_files = true;
+
+import "sentinelix/types/v1/common.proto";
+import "sentinelix/types/v1/state.proto";
+
+service StatusService {
+  rpc GetEndpointState(GetEndpointStateRequest) returns (GetEndpointStateResponse);
+  rpc ListEndpointStates(ListEndpointStatesRequest) returns (ListEndpointStatesResponse);
+
+  // Optional but useful for “mass outage” UX in MVP :contentReference[oaicite:3]{index=3}
+  rpc GetIncidentState(GetIncidentStateRequest) returns (GetIncidentStateResponse);
+}
+
+message GetEndpointStateRequest {
+  sentinelix.types.v1.RequestContext ctx = 1;
+  string endpoint_id = 2;
+}
+
+message GetEndpointStateResponse {
+  sentinelix.types.v1.EndpointState state = 1;
+}
+
+message ListEndpointStatesRequest {
+  sentinelix.types.v1.RequestContext ctx = 1;
+  sentinelix.types.v1.PageRequest page = 2;
+}
+
+message ListEndpointStatesResponse {
+  repeated sentinelix.types.v1.EndpointState states = 1;
+  sentinelix.types.v1.PageResponse page = 2;
+}
+
+message GetIncidentStateRequest {
+  sentinelix.types.v1.RequestContext ctx = 1;
+}
+
+message GetIncidentStateResponse {
+  sentinelix.types.v1.IncidentState incident = 1;
+}

@@ -1,0 +1,66 @@
+syntax = "proto3";
+
+package sentinelix.types.v1;
+
+option java_multiple_files = true;
+
+import "sentinelix/types/v1/common.proto";
+
+message Endpoint {
+  string endpoint_id = 1;   // opaque ID, assigned by server
+  string tenant_id = 2;     // redundant but convenient
+
+  string display_name = 3;  // user-friendly
+  bool enabled = 4;
+
+  // Stable "target" identity; only one should be set for MVP.
+  oneof target {
+    HttpTarget http = 10;
+    DnsTarget dns = 11;
+  }
+
+  optional ProbeSchedule schedule = 20;
+
+  Timestamp created_at = 30;
+  Timestamp updated_at = 31;
+}
+
+message ProbeSchedule {
+  // Minimum period between probe executions.
+  // (In MVP, backend may jitter execution.)
+  uint32 interval_seconds = 1;
+
+  // Timeout budget per probe attempt.
+  uint32 timeout_ms = 2;
+}
+
+message HttpTarget {
+  // Example: "https://example.com/health"
+  string url = 1;
+
+  // If set, send Host header override (rare; keep optional).
+  string host_header = 2;
+
+  // Follow redirects (default false)
+  bool follow_redirects = 3;
+
+  // Optional: expected status code range. If unset => any 2xx is OK (your choice in implementation).
+  optional HttpExpectation expectation = 4;
+
+  // If true, do TLS inspection (only meaningful for https).
+  bool inspect_tls = 5;
+}
+
+message HttpExpectation {
+  uint32 min_status = 1; // e.g. 200
+  uint32 max_status = 2; // e.g. 299
+}
+
+message DnsTarget {
+  // Domain name (FQDN), e.g. "example.com"
+  string fqdn = 1;
+
+  // What to resolve.
+  bool query_a = 2;
+  bool query_aaaa = 3;
+}

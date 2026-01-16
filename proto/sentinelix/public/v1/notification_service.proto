@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package sentinelix.public.v1;
+
+option java_multiple_files = true;
+
+import "sentinelix/types/v1/common.proto";
+import "sentinelix/types/v1/notification.proto";
+
+service NotificationService {
+  rpc GetPreferences(GetPreferencesRequest) returns (GetPreferencesResponse);
+  rpc UpdatePreferences(UpdatePreferencesRequest) returns (UpdatePreferencesResponse);
+}
+
+message GetPreferencesRequest {
+  sentinelix.types.v1.RequestContext ctx = 1;
+}
+
+message GetPreferencesResponse {
+  sentinelix.types.v1.NotificationPreferences preferences = 1;
+}
+
+message UpdatePreferencesRequest {
+  sentinelix.types.v1.RequestContext ctx = 1;
+  sentinelix.types.v1.NotificationPreferences preferences = 2;
+}
+
+message UpdatePreferencesResponse {
+  sentinelix.types.v1.NotificationPreferences preferences = 1;
+}

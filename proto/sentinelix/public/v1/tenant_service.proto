@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package sentinelix.public.v1;
+
+option java_multiple_files = true;
+
+import "sentinelix/types/v1/common.proto";
+
+service TenantService {
+  rpc GetTenant(GetTenantRequest) returns (GetTenantResponse);
+}
+
+message Tenant {
+  string tenant_id = 1;
+  string display_name = 2;
+  sentinelix.types.v1.Timestamp created_at = 3;
+}
+
+message GetTenantRequest {
+  sentinelix.types.v1.RequestContext ctx = 1;
+}
+
+message GetTenantResponse {
+  Tenant tenant = 1;
+}

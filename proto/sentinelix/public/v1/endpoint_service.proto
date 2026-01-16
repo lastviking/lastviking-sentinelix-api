@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package sentinelix.public.v1;
+
+option java_multiple_files = true;
+
+import "sentinelix/types/v1/common.proto";
+import "sentinelix/types/v1/endpoint.proto";
+
+service EndpointService {
+  rpc CreateEndpoint(CreateEndpointRequest) returns (CreateEndpointResponse);
+  rpc GetEndpoint(GetEndpointRequest) returns (GetEndpointResponse);
+  rpc UpdateEndpoint(UpdateEndpointRequest) returns (UpdateEndpointResponse);
+  rpc DeleteEndpoint(DeleteEndpointRequest) returns (DeleteEndpointResponse);
+  rpc ListEndpoints(ListEndpointsRequest) returns (ListEndpointsResponse);
+}
+
+message CreateEndpointRequest {
+  sentinelix.types.v1.RequestContext ctx = 1;
+  sentinelix.types.v1.Endpoint endpoint = 2; // endpoint_id ignored
+}
+
+message CreateEndpointResponse {
+  sentinelix.types.v1.Endpoint endpoint = 1;
+}
+
+message GetEndpointRequest {
+  sentinelix.types.v1.RequestContext ctx = 1;
+  string endpoint_id = 2;
+}
+
+message GetEndpointResponse {
+  sentinelix.types.v1.Endpoint endpoint = 1;
+}
+
+message UpdateEndpointRequest {
+  sentinelix.types.v1.RequestContext ctx = 1;
+  sentinelix.types.v1.Endpoint endpoint = 2; // must include endpoint_id
+  // Optional: field mask later; MVP overwrite-all is fine.
+}
+
+message UpdateEndpointResponse {
+  sentinelix.types.v1.Endpoint endpoint = 1;
+}
+
+message DeleteEndpointRequest {
+  sentinelix.types.v1.RequestContext ctx = 1;
+  string endpoint_id = 2;
+}
+
+message DeleteEndpointResponse {}
+
+message ListEndpointsRequest {
+  sentinelix.types.v1.RequestContext ctx = 1;
+  sentinelix.types.v1.PageRequest page = 2;
+}
+
+message ListEndpointsResponse {
+  repeated sentinelix.types.v1.Endpoint endpoints = 1;
+  sentinelix.types.v1.PageResponse page = 2;
+}

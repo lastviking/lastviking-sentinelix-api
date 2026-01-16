@@ -1,0 +1,62 @@
+syntax = "proto3";
+
+package sentinelix.types.v1;
+
+option java_multiple_files = true;
+
+import "sentinelix/types/v1/common.proto";
+
+enum NotificationChannel {
+  NOTIFICATION_CHANNEL_PUSH = 0; // FCM
+  NOTIFICATION_CHANNEL_EMAIL = 1; // FCM
+}
+
+message NotificationPreferences {
+  string tenant_id = 1;
+
+  // Whether tenant wants notifications at all.
+  bool enabled = 2;
+
+  // Channel toggles (MVP: push only).
+  bool push_enabled = 10;
+  bool email_enabled = 11;
+
+  // Cooldown for repeated alerts per (endpoint, alert-type).
+  uint32 cooldown_seconds = 20;
+  string email = 21; // Encourage users to use unique alias email for notifications
+}
+
+enum AlertType {
+  ALERT_TYPE_UNSPECIFIED = 0;
+
+  ALERT_AVAILABILITY_DOWN = 1;
+  ALERT_AVAILABILITY_UP = 2;
+
+  ALERT_TLS_EXPIRING_SOON = 10;
+  ALERT_TLS_EXPIRED = 11;
+  ALERT_TLS_CHANGED = 12;
+  ALERT_TLS_ISSUER_CHANGED = 13;
+
+  ALERT_DNS_CHANGED = 20;
+
+  ALERT_INCIDENT_STARTED = 100;
+  ALERT_INCIDENT_RESOLVED = 101;
+}
+
+message NotificationEvent {
+  // What was emitted (current-only semantics; no history API required in MVP).
+  string notification_id = 1;
+  string tenant_id = 2;
+
+  string endpoint_id = 3; // empty for tenant-wide (incident)
+  AlertType alert_type = 4;
+  Severity severity = 5;
+
+  string title = 10;
+  string body = 11;
+
+  Timestamp created_at = 20;
+
+  // Optional: structured details for clients to render nicer UI later.
+  map<string, string> labels = 30;
+}

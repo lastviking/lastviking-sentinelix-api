@@ -1,0 +1,81 @@
+syntax = "proto3";
+
+package sentinelix.types.v1;
+
+option java_multiple_files = true;
+
+import "sentinelix/types/v1/common.proto";
+
+message EndpointState {
+  string endpoint_id = 1;
+
+  // Current availability view (derived from transitions, not raw failures).
+  Availability availability = 2;
+
+  // Current details per probe type
+  oneof kind {
+    HttpState http = 10;
+    TlsState tls = 11;
+    DnsState dns = 12;
+  }
+
+  // Last time backend evaluated the state for this endpoint + kind
+  Timestamp evaluated_at = 20;
+
+  reserved 13 to 19;
+}
+
+enum Availability {
+  AVAILABILITY_UNSPECIFIED = 0;
+  AVAILABILITY_UP = 1;
+  AVAILABILITY_DOWN = 2;
+  AVAILABILITY_DEGRADED = 3; // optional for later
+  AVAILABILITY_UNKNOWN = 4;  // never probed yet / insufficient data
+}
+
+message HttpState {
+  uint32 last_status_code = 2;
+  uint32 last_latency_ms = 3;
+
+  oneof failed {
+    // A stable, low-cardinality failure signature (for incident correlation).
+    // Example: "timeout", "tls_handshake", "dns_nxdomain", "conn_refused".
+    string last_error_signature = 4;
+
+    // In the case of a HTTP error code, the message from the HTTP endpoint
+    string last_http_status_message = 5;
+  }
+
+  Timestamp last_probe_at = 6;
+}
+
+message TlsState {
+  // Leaf cert fingerprint SHA-256 hex.
+  string leaf_fingerprint_sha256 = 2;
+
+  // notAfter in unix_ms
+  Timestamp not_after = 3;
+
+  // Issuer DN string (simple form for MVP).
+  string issuer_dn = 4;
+  string root_ca_name = 5;
+
+  Timestamp last_seen_at = 6;
+}
+
+message DnsState {
+  repeated string a_records = 2;     // IPs, order-insensitive
+  repeated string aaaa_records = 3;  // IPs, order-insensitive
+
+  string last_error_signature = 4;
+  Timestamp last_probe_at = 5;
+}
+
+message IncidentState {
+  // Mass outage / incident detection state (current only).
+  string incident_id = 1;
+  bool active = 2;
+  string failure_signature = 3;
+  Timestamp started_at = 4;
+  Timestamp resolved_at = 5;
+}
